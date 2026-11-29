@@ -1,0 +1,3 @@
+# Approved library directory URLs, one per line.
+# The default https://mocodo.net/web/lib is always allowed.
+# Example: https://example.com/path/to/library

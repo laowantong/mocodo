@@ -242,7 +242,7 @@ if (is_string($lib) && $lib !== '') {
 								</details>
 							</div>
 							<div class="setting-row">
-								<label class="setting-label" for="lib" title="URL d'un répertoire distant. Si l'utilisateur modifie le titre du MCD, Mocodo y cherchera un fichier de même nom (extension '.mcd' facultative) et, s'il existe, remplacera le texte d'entrée par son contenu.">Bibliothèque de MCD</label>
+								<label class="setting-label" for="lib" title="URL d'un répertoire distant. Si l'utilisateur modifie le titre du MCD, Mocodo y cherchera un fichier de même nom (extension '.mcd' facultative) et, s'il existe, remplacera le texte d'entrée par son contenu. Pour des raisons de sécurité, depuis la version 4.3.4 Mocodo online ne peut plus accéder à des URLs non explicitement autorisés. Si vous souhaitez utiliser votre propre bibliothèque sur ce site, contactez l'auteur par mail en expliquant votre besoin et en indiquant l'URL du répertoire à ajouter.">Bibliothèque de MCD</label>
 								<div class="setting-controls">
 									<input type="url" name="lib" id="lib" onchange="markAsDirty();writeCookie()" placeholder="https://your_server.com/path/to/your/mcd/directory"
 									pattern="[Hh][Tt][Tt][Pp][Ss]?:\/\/(?:(?:[a-zA-Z\u00a1-\uffff0-9]+-?)*[a-zA-Z\u00a1-\uffff0-9]+)(?:\.(?:[a-zA-Z\u00a1-\uffff0-9]+-?)*[a-zA-Z\u00a1-\uffff0-9]+)*(?:\.(?:[a-zA-Z\u00a1-\uffff]{2,}))(?::\d{2,5})?(?:\/[^\s]*)?" />

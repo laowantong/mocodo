@@ -20,23 +20,46 @@ $title = preg_replace("/[^- _a-zA-Z0-9.]/","",$_POST['title']);
 $title = preg_replace("/^ *$/","Sans titre",$title);
 $title = preg_replace("/\.mcd$/","",$title);
 
-// Disable SSL verification
-stream_context_set_default([
-	'ssl' => [
-	  'verify_peer' => false,
-	  'verify_peer_name' => false,
+// Load administrator-approved library directories; the default is always available.
+$default_library = 'https://mocodo.net/web/lib';
+$allowed_libraries = [$default_library];
+$allowlist_path = __DIR__ . '/lib_allowlist.txt';
+foreach (@file($allowlist_path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $entry) {
+	$entry = trim($entry);
+	if ($entry !== '' && $entry[0] !== '#') {
+		$allowed_libraries[] = rtrim($entry, '/');
+	}
+}
+
+// Use the requested library only if it is approved; otherwise use the default.
+$requested_library = $_POST['lib'] ?? '';
+$requested_library = is_string($requested_library) ? rtrim($requested_library, '/') : '';
+$libraries = in_array($requested_library, $allowed_libraries, true)
+	? array_unique([$requested_library, $default_library])
+	: [$default_library];
+
+// Verify TLS certificates and prevent redirects from bypassing the allowlist.
+$context = stream_context_create([
+	'http' => [
+		'follow_location' => 0,
+		'timeout' => 5,
 	],
-  ]);
+	'ssl' => [
+		'verify_peer' => true,
+		'verify_peer_name' => true,
+	],
+]);
 
-// Try to get the file from the lib url provided by the user
-$mcd_url = $_POST['lib'] . "/{$title}.mcd";
-$contents = file_get_contents($mcd_url) or "";
-
-// If the file is not found, try to get it from mocodo.net
-if ($contents == "") {
-	$mcd_url = "https://mocodo.net/web/lib/{$title}.mcd";
-	$contents = file_get_contents($mcd_url) or "";
-};
+// Try the approved library first; if the file is not found, try mocodo.net.
+$contents = '';
+foreach ($libraries as $library) {
+	$mcd_url = $library . '/' . rawurlencode($title) . '.mcd';
+	$result = @file_get_contents($mcd_url, false, $context);
+	if ($result !== false && $result !== '') {
+		$contents = $result;
+		break;
+	}
+}
 
 echo $contents;
 ?>
