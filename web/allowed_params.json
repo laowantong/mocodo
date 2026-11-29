@@ -1,0 +1,5 @@
+{
+  "allowed": ["shapes", "colors", "adjust_width", "detect_overlaps", "fk_format", "strengthen_card", "lib", "sql_case", "seed", "title", "input", "language", "encodings"],
+  "ignored": ["args", "text", "state", "tutorial", "conversions", "knowledge", "png", "pdf", "width", "height", "basthon", "with_constraints"],
+  "ignored_prefixes": ["cx", "cy", "shift", "ratio"]
+}

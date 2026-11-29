@@ -33,7 +33,7 @@ $_POST['title'] = $title;
 
 // Write it
 $chan = fopen("params.json", 'w') or die('{"err": "PHP: Can\'t open \'params.json\' file."}');
-fwrite($chan, json_encode($_POST));
+fwrite($chan, json_encode(mocodo_params_from_post($_POST)));
 fclose($chan);
 
 // Launch the script
