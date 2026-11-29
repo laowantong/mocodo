@@ -1,4 +1,5 @@
 <?php
+require __DIR__ . '/common.php';
 session_start();
 
 // $php_log = fopen("php.log", 'w') or die("can't open file");
@@ -37,7 +38,7 @@ fclose($chan);
 
 // Launch the script
 
-if (str_contains($_SERVER['HTTP_HOST'] ?? '', 'localhost')) {
+if (is_local_request()) {
     $mocodo = escapeshellarg(dirname(__DIR__) . "/.venv/bin/mocodo");
   } else {
     $mocodo = "~/.local/bin/mocodo";

@@ -22,7 +22,8 @@
 	<script async defer src="https://buttons.github.io/buttons.js"></script>
 </head>
 <?php
-if (str_contains($_SERVER['HTTP_HOST'] ?? '', 'localhost')) {
+require __DIR__ . '/web/common.php';
+if (is_local_request()) {
     $mocodo = escapeshellarg(__DIR__ . "/.venv/bin/mocodo");
     $web_url = "http://localhost:8898/mocodo/web/";
   } else {
