@@ -342,13 +342,13 @@ $.fn.highlight = function () {
 };
 function sendToBasthon() {
   var text = ace.edit("editor").getSession().getValue();
-  $('textarea[name="text"]').val(text);
+  document.querySelector('textarea[name="text"]').value = text;
   var data = $("#mainForm").serializeArray();
   data.push({ name: "basthon", value: true });
-  if ($("#reproductibility").prop("checked")) {
+  if (document.getElementById("reproductibility").checked) {
     data.push({ name: "seed", value: text.indexOf("\n") });
   };
-  if ($("#constraints").prop("checked")) {
+  if (document.getElementById("constraints").checked) {
     data.push({ name: "with_constraints", value: true })
   };
   $.ajax({
@@ -377,12 +377,12 @@ function generate() {
   $("#refreshButton").hide();
   $("#rotatingButton").show();
   var text = ace.edit("editor").getSession().getValue();
-  $('textarea[name="text"]').val(text);
+  document.querySelector('textarea[name="text"]').value = text;
   var data = $("#mainForm").serializeArray();
-  if ($("#reproductibility").prop("checked")) {
+  if (document.getElementById("reproductibility").checked) {
     data.push({ name: "seed", value: text.indexOf("\n") });
   };
-  if ($("#constraints").prop("checked")) {
+  if (document.getElementById("constraints").checked) {
     data.push({ name: "with_constraints", value: true })
   };
   $.ajax({
@@ -401,14 +401,14 @@ function generate() {
       refreshCoordinates(geo);
       refreshCardinalities(geo);
       refreshArrows(geo);
-      $("#diagramOutput").removeClass('never_refreshed');
-      $("#convertOutput").removeClass('never_refreshed');
+      document.getElementById("diagramOutput").classList.remove('never_refreshed');
+      document.getElementById("convertOutput").classList.remove('never_refreshed');
       refreshDiagram(result);
       refreshConvertOutput(result);
-      $("#title").val(result["title"]);
-      $("#downloadButton").attr("href", result["zipURL"]);
-      $("#downloadButton").attr("download", result["zipName"]);
-      if ($("#errorTab").hasClass('active')) {
+      document.getElementById("title").value = result["title"];
+      document.getElementById("downloadButton").href = result["zipURL"];
+      document.getElementById("downloadButton").download = result["zipName"];
+      if (document.getElementById("errorTab").classList.contains('active')) {
         activateTab("#outputZone", "#diagramTab");
       }
       $("#errorTab").fadeOut();
@@ -433,20 +433,20 @@ function rewrite(args) {
     $("#rotatingButton").show();
     $("#refreshButton").hide();
     $("#downloadButton").hide();
-    $("#editor").addClass("flash");
+    document.getElementById("editor").classList.add("flash");
     if (args.includes("arrange")) {
       args = args.replace("arrange,", "arrange:");
     }
     if (args.includes("explode")) {
-      args = $("#weak").prop("checked") ? args.replace(":", ":weak,") : args.replace("weak,", "");
+      args = document.getElementById("weak").checked ? args.replace(":", ":weak,") : args.replace("weak,", "");
     };
     if (args.includes("grow")) {
-      args = $("#weak").prop("checked") ? args.replace(":", ":_11-*N=1,") : args.replace("_11-*N=1,", "");
-      args = $("#cluster").prop("checked") ? args.replace(":", ":/*N-*N=1,") : args.replace("/*N-*N=1,", "");
+      args = document.getElementById("weak").checked ? args.replace(":", ":_11-*N=1,") : args.replace("_11-*N=1,", "");
+      args = document.getElementById("cluster").checked ? args.replace(":", ":/*N-*N=1,") : args.replace("/*N-*N=1,", "");
     };
     var text = ace.edit("editor").getSession().getValue();
-    $('textarea[name="text"]').val(text);
-    if ($("#reproductibility").prop("checked")) {
+    document.querySelector('textarea[name="text"]').value = text;
+    if (document.getElementById("reproductibility").checked) {
       args += " --seed=" + text.indexOf("\n");
     }
     return $.ajax({
@@ -470,7 +470,7 @@ function rewrite(args) {
       complete: function (data) {
         $("#refreshButton").show();
         $("#rotatingButton").hide();
-        $("#editor").removeClass("flash");
+        document.getElementById("editor").classList.remove("flash");
         request_lock = false;
       }
     });
@@ -482,8 +482,8 @@ function get_from_lib() {
     type: "POST",
     url: "web/get_from_lib.php",
     data: {
-      title: $("#title").val(),
-      lib: $("#lib").val(),
+      title: document.getElementById("title").value,
+      lib: document.getElementById("lib").value,
     },
     success: function (result) {
       if (result) {
@@ -540,22 +540,22 @@ function setEditorContent(text) {
 function markAsDirty() {
   $("#geoTab").fadeOut();
   $("#downloadButton").fadeOut();
-  $("#state").val("dirty");
+  document.getElementById("state").value = "dirty";
 };
 function changeTitleToNthTuto() {
-  var index = $("select[id='tutorial'] option:selected").index();
-  if ($("#advanced_tutorial").prop("checked")) {
+  var index = document.getElementById("tutorial").selectedIndex;
+  if (document.getElementById("advanced_tutorial").checked) {
     index += basicTutorialLimit;
   }
-  $("#title").val("tuto-" + ("000" + index).slice(-4));
+  document.getElementById("title").value = "tuto-" + ("000" + index).slice(-4);
 }
 function markAsMoved() {
-  $("#state").val("moved");
+  document.getElementById("state").value = "moved";
 };
 function markAsReady() {
   $("#geoTab").css("display", "inline");
   $('#downloadButton').css('display', 'inline-block');
-  $("#state").val("ready");
+  document.getElementById("state").value = "ready";
 };
 function onBlur(elt) {
   if (/^ *$/i.test(elt.value)) {
@@ -575,7 +575,7 @@ function readCookie() {
   if (options) {
     var objects = JSON.parse(options);
     $("#paramContents").find(":checkbox:checked").removeAttr("checked")
-    $("#svg").prop("checked", true);
+    document.getElementById("svg").checked = true;
     objects.forEach((object) => {
       var elt = $('[name="' + object.name + '"]');
       if (!elt[0]) { return };
@@ -642,7 +642,7 @@ $().ready(function () {
   createTabs();
 	var editor = ace.edit("editor");
   // if the hidden text area named "text" is not empty, use its content as the never_refreshed value of the editor
-  var text = $('textarea[name="text"]').val();
+  var text = document.querySelector('textarea[name="text"]').value;
   if (text) {
     editor.setValue(text);
     editor.selection.moveCursorFileStart();
@@ -679,10 +679,10 @@ $().ready(function () {
   appendMenuToInput("fk_format", "_mld.mcd");
   appendMenuToInput("strengthen_card", "weak");
   readCookie();
-  setTutorialKnowledge($("#advanced_tutorial").prop("checked"))
-  setDecompositionKnowledge($("#decomposition").prop("checked"));
-  setRandomKnowledge($("#random").prop("checked"));
-  setClusterKnowledge($("#cluster").prop("checked"));
-  $("#basic").prop("checked", true);
-  $("#basic").prop("disabled", true);
+  setTutorialKnowledge(document.getElementById("advanced_tutorial").checked)
+  setDecompositionKnowledge(document.getElementById("decomposition").checked);
+  setRandomKnowledge(document.getElementById("random").checked);
+  setClusterKnowledge(document.getElementById("cluster").checked);
+  document.getElementById("basic").checked = true;
+  document.getElementById("basic").disabled = true;
 });
