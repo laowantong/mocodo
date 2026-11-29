@@ -519,17 +519,6 @@ function setRandomKnowledge(is_visible) {
 function setClusterKnowledge(is_visible) {
   is_visible ? $("#createCifs").show() : $("#createCifs").hide();
 };
-function setButtonPreviewOnHover(checkboxId, buttonId) {
-  $('label[for="' + checkboxId + '"]').hover(function() {
-    if ($("#" + checkboxId).prop("checked", false)) {
-      $('#' + buttonId).fadeTo(500, 0.5);
-    }
-  }, function() {
-    if ($("#" + checkboxId).prop("checked", false)) {
-      $('#' + buttonId).hide();
-    }
-  });
-}
 var tutorialOptions = ["Tutoriel interactif (1/2)", "Entité", "Identifiant et attributs d'entité", "Identifiant composite", "Association", "Cardinalités", "Attribut d'association", "Association de dépendance fonctionnelle", "Association réflexive", "Schéma relationnel", "Rôles", "Diagramme relationnel (1)", "Diagramme relationnel (2)", "Inférence de types", "Génération du DDL", "Schéma sur plusieurs rangées", "Réarrangement automatique", "Réarrangement automatique avec contraintes", "Entraînement au passage au relationnel", "Pour aller plus loin...", "Tutoriel interactif (2/2)", "Entité faible (ou identification relative)", "Entité faible sans identifiant", "Identifiants candidats", "Héritage (ou spécialisation)", "Agrégation (ou pseudo-entité)", "Agrégation et contraintes d'unicité", "Agrégation multiple", "Contrainte d'intégrité fonctionnelle (CIF)", "Autres contraintes sur associations", "Explication interactive d'une contrainte", "Explication interactive des cardinalités", "Flèche sur une patte", "Dévoilement progressif du schéma", "Boîtes homonymes", "Vue en extension", "Décomposition des associations ternaires (1)", "Décomposition des associations ternaires (2)", "Pour aller plus loin..."];
 var basicTutorialLimit = 20;
 function setTutorialKnowledge(is_advanced) {
