@@ -48,7 +48,7 @@ chdir($local_path);
 
 $postId = md5(serialize($_POST));
 
-$title = $_POST['title'];
+$title = $_POST['title'] ?? '';
 
 // Sanitize the title for filesystem safety
 $sanitizedTitle = preg_replace('/[\/\\:*?"<>|]/', '-', $title); // Replace invalid characters with '-'
@@ -60,12 +60,12 @@ if (empty($sanitizedTitle) || $sanitizedTitle === '.' || $sanitizedTitle === '..
 
 $_POST['input'] = "{$sanitizedTitle}.mcd";
 
-if ($_POST['png']) { $mocodo .= " --svg_to png"; };
-if ($_POST['pdf']) { $mocodo .= " --svg_to pdf"; };
+if (!empty($_POST['png'])) { $mocodo .= " --svg_to png"; };
+if (!empty($_POST['pdf'])) { $mocodo .= " --svg_to pdf"; };
 
 $basthon_source = preg_replace("/\n+$/", "", $_POST['text']);
 
-if ($_POST['state']=="moved") {
+if (($_POST['state'] ?? '') == "moved") {
     $geo = json_decode(file_get_contents("{$title}_geo.json"),true);
     $geo['width'] = intval($_POST['width']);
     $geo['height'] = intval($_POST['height']);
@@ -109,16 +109,17 @@ else {
     fclose($chan);
   };
 
-$basthon_options .= "";
+$basthon_options = "";
+$conversions = array();
 
-if ($_POST['conversions']) {
+if (!empty($_POST['conversions'])) {
   $transformation_options = "";
   $conversions = array();
   foreach ($_POST['conversions'] as $ext) {
     if ($ext == "_ddl.sql") {
-      $transformation_options .= " " . escapeshellarg($_POST["sql_case"]) . ":labels";
+      $transformation_options .= " " . escapeshellarg($_POST["sql_case"] ?? "sql") . ":labels";
     };
-    if ($_POST['with_constraints']) {
+    if (!empty($_POST['with_constraints'])) {
       $option = $transformations[str_replace("_mld", "_mld_with_constraints", $ext)];
     } else {
       $option = $transformations[$ext];
@@ -151,7 +152,7 @@ if (isset($_POST["basthon"])) {
     };
   };
   $basthon_options = substr($basthon_options, 1); // strip the first space
-  if ($_POST["detect_overlaps"] == "on") {
+  if (($_POST["detect_overlaps"] ?? "") == "on") {
     $basthon_options .= " --detect_overlaps";
   };
   $result = array(

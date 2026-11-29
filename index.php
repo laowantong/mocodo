@@ -166,7 +166,9 @@ if (is_string($lib) && $lib !== '') {
 							<select onchange="changeTitleToNthTuto();get_from_lib()" name="tutorial" id="tutorial" title="Parcourez notre galerie de MCD pour apprendre la syntaxe de Mocodo."></select>
 							<textarea hidden name="text"><?php
 								$encoded_string = (isset($_GET['mcd'])) ? $_GET['mcd'] : '';
-								echo (zlib_decode(base64_decode(strtr($encoded_string, '-_', '+/'))));
+								if ($encoded_string !== '') {
+									echo @zlib_decode(base64_decode(strtr($encoded_string, '-_', '+/')));
+								}
 							?></textarea>
 							<div id="editor-wrapper">
 								<div id="editor"></div>
