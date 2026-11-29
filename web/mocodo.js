@@ -550,24 +550,37 @@ function get_from_lib() {
     }
   });
 };
+const pulsatingButtonHoverHandlers = new WeakMap();
 function setPulsatingButton(is_visible, checkbox, button) {
+  const previousHandlers = pulsatingButtonHoverHandlers.get(checkbox);
+  if (previousHandlers) {
+    checkbox.removeEventListener("mouseenter", previousHandlers.show);
+    checkbox.removeEventListener("mouseleave", previousHandlers.hide);
+    pulsatingButtonHoverHandlers.delete(checkbox);
+  }
+
   if (is_visible) {
-    button.show().css("opacity", "1");
-    checkbox.off("mouseenter");
-    checkbox.off("mouseleave");
-    button.removeClass("pulsating");
-   } else {
-    button.hide();
-    button.addClass("pulsating");
-    checkbox.on("mouseenter", function () { button.show(); });
-    checkbox.on("mouseleave", function () { button.hide(); });
-   }
+    button.style.display = "";
+    button.style.opacity = "1";
+    button.classList.remove("pulsating");
+    return;
+  }
+
+  button.style.display = "none";
+  button.classList.add("pulsating");
+  const handlers = {
+    show: () => { button.style.display = ""; },
+    hide: () => { button.style.display = "none"; },
+  };
+  checkbox.addEventListener("mouseenter", handlers.show);
+  checkbox.addEventListener("mouseleave", handlers.hide);
+  pulsatingButtonHoverHandlers.set(checkbox, handlers);
 };
 function setDecompositionKnowledge(is_visible) {
-  setPulsatingButton(is_visible, $("#decomposition").parent(), $("#explodeButton"));
+  setPulsatingButton(is_visible, document.getElementById("decomposition").parentElement, document.getElementById("explodeButton"));
 };
 function setRandomKnowledge(is_visible) {
-  setPulsatingButton(is_visible, $("#random").parent(), $("#jokerButton"));
+  setPulsatingButton(is_visible, document.getElementById("random").parentElement, document.getElementById("jokerButton"));
 };
 function setClusterKnowledge(is_visible) {
   document.getElementById("createCifs").style.display = is_visible ? "" : "none";
