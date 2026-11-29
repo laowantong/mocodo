@@ -680,27 +680,47 @@ function onFocus(elt) {
   }
 }
 function writeCookie() {
-  Cookies.set('mocodo-options', JSON.stringify($("#paramContents").find(":input").serializeArray()), { expires: 365 });
+  const controls = document.querySelectorAll("#paramContents input, #paramContents select, #paramContents textarea, #paramContents button");
+  const objects = [];
+  controls.forEach((control) => {
+    if (!control.name || control.matches(":disabled")) return;
+    if (["submit", "button", "image", "reset", "file"].includes(control.type)) return;
+    if (["checkbox", "radio"].includes(control.type) && !control.checked) return;
+
+    const values = control instanceof HTMLSelectElement && control.multiple
+      ? Array.from(control.selectedOptions, (option) => option.value)
+      : [control.value];
+    values.forEach((value) => {
+      objects.push({ name: control.name, value: value.replace(/\r?\n/g, "\r\n") });
+    });
+  });
+  Cookies.set('mocodo-options', JSON.stringify(objects), { expires: 365 });
 }
 function readCookie() {
   var options = Cookies.get('mocodo-options');
   if (options) {
     var objects = JSON.parse(options);
-    $("#paramContents").find(":checkbox:checked").removeAttr("checked")
+    const container = document.getElementById("paramContents");
+    const controls = Array.from(container.querySelectorAll("input, select, textarea, button"));
+    controls.filter((control) => control.type === "checkbox").forEach((checkbox) => {
+      checkbox.checked = false;
+      checkbox.defaultChecked = false;
+      checkbox.removeAttribute("checked");
+    });
     document.getElementById("svg").checked = true;
     objects.forEach((object) => {
-      var elt = $('[name="' + object.name + '"]');
-      if (!elt[0]) { return };
-      switch (elt[0].type) {
+      const matching = controls.filter((control) => control.name === object.name);
+      if (!matching.length) return;
+      switch (matching[0].type) {
         case 'checkbox':
-          elt.each(function () {
-            if ($(this).attr('value') == object.value) {
-              $(this).attr("checked", "checked");
-            };
+          matching.filter((checkbox) => checkbox.value === object.value).forEach((checkbox) => {
+            checkbox.checked = true;
           });
           break;
         default:
-          elt.val(object.value);
+          matching.forEach((control) => {
+            control.value = object.value;
+          });
       }
     });
   }
