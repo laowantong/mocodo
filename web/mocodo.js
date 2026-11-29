@@ -330,75 +330,65 @@ function refreshArrows(geo) {
   document.getElementById("arrows").replaceChildren(...rows);
 }
 function refreshDiagram(result) {
-  var svg = result["svg"];
-  var container = $("#diagramOutput");
-  container.html(svg);
-  var containerWidth = container.width();
-  if (containerWidth) {
-    var svgWidth = container.find("svg").width();
+  const container = document.getElementById("diagramOutput");
+  container.innerHTML = result["svg"];
+  const svg = container.querySelector("svg");
+  const containerWidth = container.clientWidth;
+  if (svg && containerWidth) {
+    const { width: svgWidth, height: svgHeight } = svg.getBoundingClientRect();
     if (svgWidth > containerWidth) {
-      var scale = containerWidth / svgWidth;
-      container.find("svg").attr("width", svgWidth * scale);
-      container.find("svg").attr("height", container.find("svg").height() * scale);
+      const scale = containerWidth / svgWidth;
+      svg.setAttribute("width", svgWidth * scale);
+      svg.setAttribute("height", svgHeight * scale);
     }
   }
   // switch to last page
-  $(".diagram_page").each(function() { $(this).attr("visibility", "visible"); });
-  $(".pager_dot").each(function() { $(this).attr("fill", "gray"); });
+  container.querySelectorAll(".diagram_page").forEach((page) => page.setAttribute("visibility", "visible"));
+  container.querySelectorAll(".pager_dot").forEach((dot) => dot.setAttribute("fill", "gray"));
 }
 function refreshConvertOutput(result) {
-  var s = '';
-  var supplement = '';
-  var name = '';
-  var highlighting = '';
+  const output = document.getElementById("convertOutput");
+  const fragment = document.createDocumentFragment();
+  let supplement = "";
   result["conversions"].forEach((item, i) => {
-    name = conversions[item[0]]["name"].replace(/,.*$/, "");
-    highlighting = conversions[item[0]]["highlighting"];
-    s += `<fieldset class="listing">`;
-    s += `<legend data-index=${i}>⧉ ${name}</legend>`;
-    s += `<pre><code class="language-${highlighting}" id="code-${i}">`;
-    s += escapeHtml(item[1]);
-    s += `</code></pre></fieldset>`;
+    const conversion = conversions[item[0]];
+    const name = conversion["name"].replace(/,.*$/, "");
+    const fieldset = document.createElement("fieldset");
+    fieldset.className = "listing";
+
+    const legend = document.createElement("legend");
+    const nameTemplate = document.createElement("template");
+    nameTemplate.innerHTML = name;
+    legend.append("⧉ ", nameTemplate.content);
+
+    const pre = document.createElement("pre");
+    const code = document.createElement("code");
+    code.className = "language-" + conversion["highlighting"];
+    code.id = "code-" + i;
+    code.textContent = item[1];
+    pre.append(code);
+    fieldset.append(legend, pre);
+    fragment.append(fieldset);
+
+    legend.addEventListener("click", (event) => {
+      if (event.target.closest("a")) return;
+      navigator.clipboard.writeText(code.textContent + "\n");
+      highlightCode(code);
+    });
+
     if (item[0] == "_mld.html") {
       supplement = item[1].replace(/&lt;/g, "<");
     }
   });
-  $("#convertOutput").html(s);
-  $("#diagramOutputSupplement").html(supplement);
-  var legends = document.getElementsByTagName("legend");
-  for (var i = 0; i < legends.length; i++) {
-    legends[i].addEventListener("click", function (event) {
-      var index = event.target.dataset.index;
-      var code = document.getElementById(`code-${index}`);
-      navigator.clipboard.writeText(code.innerText + "\n");
-      $(`#code-${index}`).highlight();
-    });
-  }
+  output.replaceChildren(fragment);
+  document.getElementById("diagramOutputSupplement").innerHTML = supplement;
 }
-function escapeHtml(text) {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
+function highlightCode(element) {
+  element.animate(
+    [{ backgroundColor: "rgba(0, 0, 255, 0.1)" }, { backgroundColor: "transparent" }],
+    { duration: 500 }
+  );
 }
-// stolen from https://stackoverflow.com/a/11589350/173003
-$.fn.highlight = function () {
-  $(this).each(function () {
-    var el = $(this);
-    el.before("<div/>")
-    el.prev()
-      .width(el.width())
-      .height(el.height())
-      .css({
-        "position": "absolute",
-        "backgroundColor": "#0000ff",
-        "opacity": ".1"
-      })
-      .fadeOut(500);
-  });
-};
 function sendToBasthon() {
   var text = ace.edit("editor").getSession().getValue();
   document.querySelector('textarea[name="text"]').value = text;
