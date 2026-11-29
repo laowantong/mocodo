@@ -625,9 +625,10 @@ function closePopup() {
   };
   currentPopup = null;
 }
-$(document).keypress(function (e) {
-  if (e.which == 13 && e.target.nodeName != "TEXTAREA") {
-    return false
+document.addEventListener("keypress", (event) => {
+  if (event.key === "Enter" && event.target.nodeName !== "TEXTAREA") {
+    event.preventDefault();
+    event.stopPropagation();
   };
 });
 function make_editor_react_on_change(flag) {
@@ -638,7 +639,7 @@ function make_editor_react_on_change(flag) {
     editor.session.off('change', markAsDirty);
   }
 }
-$().ready(function () {
+function initializeEditor() {
   createTabs();
 	var editor = ace.edit("editor");
   // if the hidden text area named "text" is not empty, use its content as the never_refreshed value of the editor
@@ -685,4 +686,9 @@ $().ready(function () {
   setClusterKnowledge(document.getElementById("cluster").checked);
   document.getElementById("basic").checked = true;
   document.getElementById("basic").disabled = true;
-});
+}
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initializeEditor, { once: true });
+} else {
+  initializeEditor();
+}
