@@ -551,7 +551,33 @@ function get_from_lib() {
   });
 };
 const pulsatingButtonHoverHandlers = new WeakMap();
-function setPulsatingButton(is_visible, checkbox, button) {
+function setToolbarButtonVisibility(button, is_visible, shouldAnimate = true) {
+  const was_visible = getComputedStyle(button).display !== "none";
+  if (was_visible === is_visible) return;
+
+  const followingButtons = [];
+  for (let sibling = button.nextElementSibling; sibling; sibling = sibling.nextElementSibling) {
+    followingButtons.push({ element: sibling, top: sibling.getBoundingClientRect().top });
+  }
+
+  button.style.display = is_visible ? "" : "none";
+  if (!shouldAnimate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  followingButtons.forEach(({ element, top }) => {
+    const offset = top - element.getBoundingClientRect().top;
+    if (offset) {
+      element.animate(
+        [{ transform: `translateY(${offset}px)` }, { transform: "translateY(0)" }],
+        { duration: 180, easing: "ease-out" }
+      );
+    }
+  });
+
+  if (is_visible) {
+    button.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: "ease-out" });
+  }
+}
+function setPulsatingButton(is_visible, checkbox, button, shouldAnimate = true) {
   const previousHandlers = pulsatingButtonHoverHandlers.get(checkbox);
   if (previousHandlers) {
     checkbox.removeEventListener("mouseenter", previousHandlers.show);
@@ -560,27 +586,27 @@ function setPulsatingButton(is_visible, checkbox, button) {
   }
 
   if (is_visible) {
-    button.style.display = "";
+    setToolbarButtonVisibility(button, true, shouldAnimate);
     button.style.opacity = "1";
     button.classList.remove("pulsating");
     return;
   }
 
-  button.style.display = "none";
+  setToolbarButtonVisibility(button, false, shouldAnimate);
   button.classList.add("pulsating");
   const handlers = {
-    show: () => { button.style.display = ""; },
-    hide: () => { button.style.display = "none"; },
+    show: () => { setToolbarButtonVisibility(button, true); },
+    hide: () => { setToolbarButtonVisibility(button, false); },
   };
   checkbox.addEventListener("mouseenter", handlers.show);
   checkbox.addEventListener("mouseleave", handlers.hide);
   pulsatingButtonHoverHandlers.set(checkbox, handlers);
 };
-function setDecompositionKnowledge(is_visible) {
-  setPulsatingButton(is_visible, document.getElementById("decomposition").parentElement, document.getElementById("explodeButton"));
+function setDecompositionKnowledge(is_visible, shouldAnimate = true) {
+  setPulsatingButton(is_visible, document.getElementById("decomposition").parentElement, document.getElementById("explodeButton"), shouldAnimate);
 };
-function setRandomKnowledge(is_visible) {
-  setPulsatingButton(is_visible, document.getElementById("random").parentElement, document.getElementById("jokerButton"));
+function setRandomKnowledge(is_visible, shouldAnimate = true) {
+  setPulsatingButton(is_visible, document.getElementById("random").parentElement, document.getElementById("jokerButton"), shouldAnimate);
 };
 function setClusterKnowledge(is_visible) {
   document.getElementById("createCifs").style.display = is_visible ? "" : "none";
@@ -747,8 +773,8 @@ function initializeEditor() {
   appendMenuToInput("strengthen_card", "weak");
   readCookie();
   setTutorialKnowledge(document.getElementById("advanced_tutorial").checked)
-  setDecompositionKnowledge(document.getElementById("decomposition").checked);
-  setRandomKnowledge(document.getElementById("random").checked);
+  setDecompositionKnowledge(document.getElementById("decomposition").checked, false);
+  setRandomKnowledge(document.getElementById("random").checked, false);
   setClusterKnowledge(document.getElementById("cluster").checked);
 }
 if (document.readyState === "loading") {
