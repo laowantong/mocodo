@@ -32,9 +32,10 @@ if (strpos($_SERVER['HTTP_REFERER'], 'localhost')) {
 $version = shell_exec("$mocodo --version");
 $version = !empty($version) ? trim($version) : '';
 
-$lib = $_GET['lib'];
-if ($lib) {
-	echo "<script>$(document).ready(function() { $('#lib').val('{$lib}'); });</script>";
+$lib = $_GET['lib'] ?? '';
+if (is_string($lib) && $lib !== '') {
+	$encoded_lib = json_encode($lib, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE);
+	echo "<script>$(document).ready(function() { $('#lib').val({$encoded_lib}); });</script>";
 }
 ?>
 <body>
