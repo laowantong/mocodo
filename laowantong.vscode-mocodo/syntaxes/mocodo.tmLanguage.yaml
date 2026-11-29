@@ -133,6 +133,7 @@ repository:
     # After the first attribute, process the remaining ones.
     # Underline them iff they are prefixed by a "_" symbol.
     patterns:
+      - match: '\s+$'
       - match: '{{comma}} (?: ({{id_symbols}}) ({{entity_or_table_attr}}) | ({{alt_id_symbols}})? ({{entity_or_table_attr}}) | ) \s* ({{note}})?'
         captures:
           '1': { name: string.regexp.id_symbols.mocodo }

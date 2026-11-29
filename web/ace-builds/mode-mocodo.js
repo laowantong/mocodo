@@ -137,6 +137,9 @@ var MocodoHighlightRules = function() {
             }]
         }],
         "#entity_next_attrs": [{
+            token: "text",
+            regex: /\s+$/
+        }, {
             token: [
                 "text",
                 "invisible.id_symbols.mocodo",
