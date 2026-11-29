@@ -67,7 +67,7 @@ if (!empty($_POST['pdf'])) { $mocodo .= " --svg_to pdf"; };
 $basthon_source = preg_replace("/\n+$/", "", $_POST['text']);
 
 if (($_POST['state'] ?? '') == "moved") {
-    $geo = json_decode(file_get_contents("{$title}_geo.json"),true);
+    $geo = json_decode(file_get_contents("{$sanitizedTitle}_geo.json"),true);
     $geo['width'] = intval($_POST['width']);
     $geo['height'] = intval($_POST['height']);
     foreach ($geo["cx"] as $i => $value) {
@@ -80,7 +80,7 @@ if (($_POST['state'] ?? '') == "moved") {
     foreach ($geo["ratio"] as $i => $value) {
       $geo["ratio"][$i] = array($value[0],floatval($_POST["ratio".$i]));
     };
-    $chan = fopen("{$title}_geo.json", 'w') or die('{"err": "PHP: Can\'t open geo file."}');
+    $chan = fopen("{$sanitizedTitle}_geo.json", 'w') or die('{"err": "PHP: Can\'t open geo file."}');
     fwrite($chan, json_encode($geo, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
     fclose($chan);
     $mocodo .= " --reuse_geo";
