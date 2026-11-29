@@ -207,13 +207,13 @@ function activateTab(zone, target) {
   $content.show();
 }
 function createOptions(id, items, selected, on_demand_index) {
-  $.each(items, function (i, elt) {
+  items.forEach((elt) => {
     $("#" + id).append("<option" + (elt === selected ? " selected='selected'" : "") + ">" + elt + "<\/option>");
   });
 }
 function createCheckboxes(group, group_name) {
   var s = '';
-  $.each(group, function (key, value) {
+  Object.entries(group).forEach(([key, value]) => {
     s = "<li>";
     s += '<span><input type="checkbox" name="' + group_name + '[]" id=' + key + ' value="' + key + '"';
     if (value["default"]) { s += " checked='checked'" };
@@ -245,7 +245,7 @@ function refreshSize(geo) {
 }
 function refreshCoordinates(geo) {
   var s = ''
-  $.each(geo["cx"], function (i, item) {
+  geo["cx"].forEach((item, i) => {
     var key = item[0]
     var cx = item[1]
     var cy = geo["cy"][i][1]
@@ -258,14 +258,14 @@ function refreshCoordinates(geo) {
 }
 function refreshCardinalities(geo) {
   var s = '';
-  $.each(geo["shift"], function (i, item) {
+  geo["shift"].forEach((item, i) => {
     s += '<div><label for="shift' + i + '">' + item[0] + '<\/label> <input value="' + item[1] + '" type="text"  onfocus="markAsMoved()" name="shift' + i + '" id="shift' + i + '"\/><\/div>';
   });
   $("#cards").html(s);
 }
 function refreshArrows(geo) {
   var s = '';
-  $.each(geo["ratio"], function (i, item) {
+  geo["ratio"].forEach((item, i) => {
     s += '<div><label for="ratio' + i + '">' + item[0] + '<\/label> <input value="' + item[1] + '" type="text"  onfocus="markAsMoved()" name="ratio' + i + '" id="ratio' + i + '"\/><\/div>';
   });
   $("#arrows").html(s);
@@ -292,7 +292,7 @@ function refreshConvertOutput(result) {
   var supplement = '';
   var name = '';
   var highlighting = '';
-  $.each(result["conversions"], function (i, item) {
+  result["conversions"].forEach((item, i) => {
     name = conversions[item[0]]["name"].replace(/,.*$/, "");
     highlighting = conversions[item[0]]["highlighting"];
     s += `<fieldset class="listing">`;
@@ -356,7 +356,7 @@ function sendToBasthon() {
     url: "web/generate.php",
     data: $.param(data),
     success: function (result) {
-      result = $.parseJSON(result);
+      result = JSON.parse(result);
       let ipynb = basthon_template;
       // if the source consists in only blank characters, replace %%mocodo by %mocodo
       if (/^\s*$/.test(result["source"])) {
@@ -390,13 +390,13 @@ function generate() {
     url: "web/generate.php",
     data: $.param(data),
     success: function (result) {
-      result = $.parseJSON(result);
+      result = JSON.parse(result);
       if (result.hasOwnProperty("err")) {
         $("#errorOutput").empty().append($("<pre>").text(result["err"]));
         $("#errorTab").css("display", "inline");
         return;
       }
-      var geo = $.parseJSON(result["geo"]);
+      var geo = JSON.parse(result["geo"]);
       refreshSize(geo);
       refreshCoordinates(geo);
       refreshCardinalities(geo);
@@ -457,7 +457,7 @@ function rewrite(args) {
         text: text
       },
       success: function (result) {
-        result = $.parseJSON(result);
+        result = JSON.parse(result);
         if (result.hasOwnProperty("err")) {
           $("#errorOutput").empty().append($("<pre>").text(result["err"]));
           $("#errorTab").css("display", "inline");
@@ -584,10 +584,10 @@ function writeCookie() {
 function readCookie() {
   var options = Cookies.get('mocodo-options');
   if (options) {
-    var objects = $.parseJSON(options);
+    var objects = JSON.parse(options);
     $("#paramContents").find(":checkbox:checked").removeAttr("checked")
     $("#svg").prop("checked", true);
-    $.each(objects, function (index, object) {
+    objects.forEach((object) => {
       var elt = $('[name="' + object.name + '"]');
       if (!elt[0]) { return };
       switch (elt[0].type) {
