@@ -383,30 +383,36 @@ function refreshConvertOutput(result) {
   document.getElementById("diagramOutputSupplement").innerHTML = supplement;
 }
 function highlightCode(element) {
-  element.animate(
-    [{ backgroundColor: "rgba(0, 0, 255, 0.1)" }, { backgroundColor: "transparent" }],
-    { duration: 500 }
-  );
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  playCssAnimation(element, "code-highlight", "code-highlight");
 }
 function setElementDisplay(element, display) {
+  element.onanimationend = null;
   element.getAnimations().forEach((animation) => animation.cancel());
-  element.style.opacity = "";
+  element.classList.remove("fade-out", "code-highlight", "toolbar-appearing", "toolbar-reflow");
+  element.style.removeProperty("--toolbar-reflow-offset");
   element.style.display = display;
 }
-function fadeOutElement(element, duration = 400) {
-  if (getComputedStyle(element).display === "none") return;
-
-  const opacity = getComputedStyle(element).opacity;
-  element.getAnimations().forEach((animation) => animation.cancel());
-  element.style.opacity = opacity;
-  const animation = element.animate(
-    [{ opacity }, { opacity: 0 }],
-    { duration, easing: "linear" }
-  );
-  animation.onfinish = () => {
-    element.style.display = "none";
-    element.style.opacity = "";
+function playCssAnimation(element, className, animationName, onFinish = () => {}) {
+  element.classList.remove(className);
+  void element.offsetWidth;
+  element.onanimationend = (event) => {
+    if (event.target !== element || event.animationName !== animationName) return;
+    element.classList.remove(className);
+    element.onanimationend = null;
+    onFinish();
   };
+  element.classList.add(className);
+}
+function fadeOutElement(element) {
+  if (getComputedStyle(element).display === "none") return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    setElementDisplay(element, "none");
+    return;
+  }
+  playCssAnimation(element, "fade-out", "fade-out", () => {
+    element.style.display = "none";
+  });
 }
 function serializeForm(form) {
   const data = [];
@@ -589,21 +595,24 @@ function setToolbarButtonVisibility(button, is_visible, shouldAnimate = true) {
     followingButtons.push({ element: sibling, top: sibling.getBoundingClientRect().top });
   }
 
+  button.onanimationend = null;
+  button.classList.remove("toolbar-appearing", "toolbar-reflow");
+  button.style.removeProperty("--toolbar-reflow-offset");
   button.style.display = is_visible ? "" : "none";
   if (!shouldAnimate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   followingButtons.forEach(({ element, top }) => {
     const offset = top - element.getBoundingClientRect().top;
     if (offset) {
-      element.animate(
-        [{ transform: `translateY(${offset}px)` }, { transform: "translateY(0)" }],
-        { duration: 180, easing: "ease-out" }
-      );
+      element.style.setProperty("--toolbar-reflow-offset", `${offset}px`);
+      playCssAnimation(element, "toolbar-reflow", "toolbar-reflow", () => {
+        element.style.removeProperty("--toolbar-reflow-offset");
+      });
     }
   });
 
   if (is_visible) {
-    button.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: "ease-out" });
+    playCssAnimation(button, "toolbar-appearing", "toolbar-appearing");
   }
 }
 function setPulsatingButton(is_visible, checkbox, button, shouldAnimate = true) {
@@ -616,7 +625,6 @@ function setPulsatingButton(is_visible, checkbox, button, shouldAnimate = true) 
 
   if (is_visible) {
     setToolbarButtonVisibility(button, true, shouldAnimate);
-    button.style.opacity = "1";
     button.classList.remove("pulsating");
     return;
   }
