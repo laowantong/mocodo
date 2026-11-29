@@ -215,8 +215,13 @@ function activateTab(zone, target) {
   setTabContentVisibility(next, true);
 }
 function createOptions(id, items, selected, on_demand_index) {
+  const select = document.getElementById(id);
   items.forEach((elt) => {
-    $("#" + id).append("<option" + (elt === selected ? " selected='selected'" : "") + ">" + elt + "<\/option>");
+    const option = document.createElement("option");
+    option.value = elt;
+    option.textContent = elt;
+    option.selected = elt === selected;
+    select.appendChild(option);
   });
 }
 function createCheckboxes(group, group_name) {
@@ -244,39 +249,61 @@ function createCheckboxes(group, group_name) {
 function appendMenuToInput(menuId, inputId) {
   document.getElementById(inputId).parentNode.appendChild(document.getElementById(menuId));
 }
+function createGeometryInput(id, value, has_minimum = false) {
+  const input = document.createElement("input");
+  input.value = value;
+  input.type = "text";
+  input.name = id;
+  input.id = id;
+  input.addEventListener("focus", markAsMoved);
+  if (has_minimum) {
+    input.setAttribute("min", "0");
+  }
+  return input;
+}
 function refreshSize(geo) {
-  var s = '<div><label>&nbsp;<\/label> ' +
-    '<input value="' + geo.width + '" type="text" onfocus="markAsMoved()" name="width" id="width" min="0"\/> ' +
-    '<input value="' + geo.height + '" type="text" onfocus="markAsMoved()" name="height" id="height" min="0"\/> ' +
-    '<\/div>';
-  $("#size").html(s);
+  const row = document.createElement("div");
+  const label = document.createElement("label");
+  label.textContent = "\u00a0";
+  row.append(label, " ", createGeometryInput("width", geo.width, true), " ", createGeometryInput("height", geo.height, true));
+  document.getElementById("size").replaceChildren(row);
 }
 function refreshCoordinates(geo) {
-  var s = ''
+  const rows = [];
   geo["cx"].forEach((item, i) => {
-    var key = item[0]
-    var cx = item[1]
-    var cy = geo["cy"][i][1]
-    s += '<div><label>' + key + '<\/label> ' +
-      '<input value="' + cx + '" type="text" onfocus="markAsMoved()" name="cx' + i + '" id="cx' + i + '" min="0"\/> ' +
-      '<input value="' + cy + '" type="text" onfocus="markAsMoved()" name="cy' + i + '" id="cy' + i + '" min="0"\/> ' +
-      '<\/div>';
-  })
-  $("#coords").html(s);
+    const row = document.createElement("div");
+    const label = document.createElement("label");
+    label.textContent = item[0];
+    row.append(label, " ", createGeometryInput("cx" + i, item[1], true), " ", createGeometryInput("cy" + i, geo["cy"][i][1], true));
+    rows.push(row);
+  });
+  document.getElementById("coords").replaceChildren(...rows);
 }
 function refreshCardinalities(geo) {
-  var s = '';
+  const rows = [];
   geo["shift"].forEach((item, i) => {
-    s += '<div><label for="shift' + i + '">' + item[0] + '<\/label> <input value="' + item[1] + '" type="text"  onfocus="markAsMoved()" name="shift' + i + '" id="shift' + i + '"\/><\/div>';
+    const id = "shift" + i;
+    const row = document.createElement("div");
+    const label = document.createElement("label");
+    label.htmlFor = id;
+    label.textContent = item[0];
+    row.append(label, " ", createGeometryInput(id, item[1]));
+    rows.push(row);
   });
-  $("#cards").html(s);
+  document.getElementById("cards").replaceChildren(...rows);
 }
 function refreshArrows(geo) {
-  var s = '';
+  const rows = [];
   geo["ratio"].forEach((item, i) => {
-    s += '<div><label for="ratio' + i + '">' + item[0] + '<\/label> <input value="' + item[1] + '" type="text"  onfocus="markAsMoved()" name="ratio' + i + '" id="ratio' + i + '"\/><\/div>';
+    const id = "ratio" + i;
+    const row = document.createElement("div");
+    const label = document.createElement("label");
+    label.htmlFor = id;
+    label.textContent = item[0];
+    row.append(label, " ", createGeometryInput(id, item[1]));
+    rows.push(row);
   });
-  $("#arrows").html(s);
+  document.getElementById("arrows").replaceChildren(...rows);
 }
 function refreshDiagram(result) {
   var svg = result["svg"];
