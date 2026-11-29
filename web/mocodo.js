@@ -136,7 +136,7 @@ var knowledge = {
     "name": "Tutoriel (2/2)",
     "title": "Cochez pour remplacer la première partie du tutoriel par la seconde.",
     "default": false,
-    "onchange": "setTutorialKnowledge(event.target.checked)",
+    "onchange": (checked) => setTutorialKnowledge(checked),
   },
   "weak": {
     "name": "Entité faible (ou identification relative), cardinalités notées&nbsp;&nbsp;",
@@ -147,7 +147,7 @@ var knowledge = {
     "name": "Agrégation (ou pseudo-entité) / CIF",
     "title": "Cochez pour inclure une agrégation simple dans les MCD aléatoires et pour ajouter au menu « Révéler » une option permettant de la visualiser comme une Contrainte d&#39;intégrité fonctionnelle. Ces notions voisines traitent du cas où une des entités participant à une association est complètement déterminée par la connaissance d&#39;autres entités participantes : une ou plusieurs dans le cas général, toutes sous Mocodo.",
     "default": false,
-    "onchange": "setClusterKnowledge(event.target.checked)",
+    "onchange": (checked) => setClusterKnowledge(checked),
   },
   "constraints": {
     "name": "Contraintes d'unicité et d'optionalité",
@@ -168,13 +168,13 @@ var knowledge = {
     "name": "Masquage et génération aléatoire",
     "title": "Cochez pour ajouter un bouton donnant accès à des opérations de masquage des libellés et de génération d&#39exercices aléatoires.",
     "default": false,
-    "onchange": "setRandomKnowledge(event.target.checked)",
+    "onchange": (checked) => setRandomKnowledge(checked),
   },
   "decomposition": {
     "name": "Décomposition d'associations",
     "title": "Cochez pour ajouter un bouton donnant accès à des opérations de réécriture de certains types d&#39;associations.",
     "default": false,
-    "onchange": "setDecompositionKnowledge(event.target.checked)",
+    "onchange": (checked) => setDecompositionKnowledge(checked),
   },
 }
 function createTabs() {
@@ -225,26 +225,50 @@ function createOptions(id, items, selected, on_demand_index) {
   });
 }
 function createCheckboxes(group, group_name) {
-  var s = '';
+  const container = document.getElementById(group_name);
+  const details = container.querySelector("details");
   Object.entries(group).forEach(([key, value]) => {
-    s = "<li>";
-    s += '<span><input type="checkbox" name="' + group_name + '[]" id=' + key + ' value="' + key + '"';
-    if (value["default"]) { s += " checked='checked'" };
-    s += " onchange='markAsDirty();writeCookie()"
-    if (value["onchange"]) { s += ";" + value["onchange"] }
-    s += "'\/> <label for='" + key + "'";
-    if (value["title"]) { s += " title='" + value["title"] + "'" };
-    s += ">" + value["name"] + "<\/label><\/span><\/li>";
+    const item = document.createElement("li");
+    const wrapper = document.createElement("span");
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.name = group_name + "[]";
+    checkbox.id = key;
+    checkbox.value = key;
+    checkbox.defaultChecked = Boolean(value["default"]);
+    checkbox.addEventListener("change", () => {
+      markAsDirty();
+      writeCookie();
+      if (value["onchange"]) {
+        value["onchange"](checkbox.checked);
+      }
+    });
+
+    const label = document.createElement("label");
+    label.htmlFor = key;
+    if (value["title"]) {
+      const titleTemplate = document.createElement("template");
+      titleTemplate.innerHTML = value["title"];
+      label.title = titleTemplate.content.textContent;
+    }
+    const nameTemplate = document.createElement("template");
+    nameTemplate.innerHTML = value["name"];
+    label.append(nameTemplate.content);
+    wrapper.append(checkbox, " ", label);
+    item.append(wrapper);
+
     if (value["advanced"]) {
-      $("#" + group_name).find("details").append(s);
+      if (details) {
+        details.append(item);
+      }
     } else {
-      if ($("#" + group_name).find("details").length) {
-        $("#" + group_name).find("details").before(s);
+      if (details) {
+        container.insertBefore(item, details);
       } else {
-        $("#" + group_name).append(s);
+        container.append(item);
       }
     }
-  })
+  });
 }
 function appendMenuToInput(menuId, inputId) {
   document.getElementById(inputId).parentNode.appendChild(document.getElementById(menuId));
