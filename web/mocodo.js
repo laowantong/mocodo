@@ -178,33 +178,41 @@ var knowledge = {
   },
 }
 function createTabs() {
-  $('ul.tabs').each(function () { // based upon http://www.jacklmoore.com/notes/jquery-tabs
-    $(this).find('a:not(.active)').each(function () {
-      $($(this).attr('href')).hide();
+  document.querySelectorAll('ul.tabs').forEach((tabs) => {
+    tabs.querySelectorAll('a:not(.active)').forEach((anchor) => {
+      setTabContentVisibility(anchor, false);
     });
-    $(this).on('click', 'a', function (e) {
-      var $active = $(this).parent().siblings().children(".active");
-      var $content = $($active.attr('href'));
-      $active.removeClass('active');
-      $content.hide();
-      $active = $(this);
-      $content = $($(this).attr('href'));
-      $active.addClass('active');
-      $content.show();
-      e.preventDefault();
+
+    tabs.addEventListener('click', (event) => {
+      const anchor = event.target.closest('a');
+      if (!anchor || !tabs.contains(anchor)) return;
+
+      const active = tabs.querySelector('a.active');
+      if (active) {
+        active.classList.remove('active');
+        setTabContentVisibility(active, false);
+      }
+      anchor.classList.add('active');
+      setTabContentVisibility(anchor, true);
+      event.preventDefault();
     });
   });
 }
+function setTabContentVisibility(anchor, is_visible) {
+  const content = document.querySelector(anchor.getAttribute('href'));
+  if (content) {
+    content.style.display = is_visible ? 'block' : 'none';
+  }
+}
 function activateTab(zone, target) {
-  var $active = $(zone + ' a.active');
-  if ("#" + $active.attr("id") === target) { return; }
-  var $content = $($active.attr('href'));
-  $active.removeClass('active');
-  $content.hide();
-  $active = $(target);
-  $content = $($active.attr('href'));
-  $active.addClass('active');
-  $content.show();
+  const active = document.querySelector(zone + ' a.active');
+  const next = document.querySelector(target);
+  if (!active || !next || active === next) return;
+
+  active.classList.remove('active');
+  setTabContentVisibility(active, false);
+  next.classList.add('active');
+  setTabContentVisibility(next, true);
 }
 function createOptions(id, items, selected, on_demand_index) {
   items.forEach((elt) => {
@@ -684,8 +692,6 @@ function initializeEditor() {
   setDecompositionKnowledge(document.getElementById("decomposition").checked);
   setRandomKnowledge(document.getElementById("random").checked);
   setClusterKnowledge(document.getElementById("cluster").checked);
-  document.getElementById("basic").checked = true;
-  document.getElementById("basic").disabled = true;
 }
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", initializeEditor, { once: true });
