@@ -389,6 +389,26 @@ function highlightCode(element) {
     { duration: 500 }
   );
 }
+function setElementDisplay(element, display) {
+  element.getAnimations().forEach((animation) => animation.cancel());
+  element.style.opacity = "";
+  element.style.display = display;
+}
+function fadeOutElement(element, duration = 400) {
+  if (getComputedStyle(element).display === "none") return;
+
+  const opacity = getComputedStyle(element).opacity;
+  element.getAnimations().forEach((animation) => animation.cancel());
+  element.style.opacity = opacity;
+  const animation = element.animate(
+    [{ opacity }, { opacity: 0 }],
+    { duration, easing: "linear" }
+  );
+  animation.onfinish = () => {
+    element.style.display = "none";
+    element.style.opacity = "";
+  };
+}
 function sendToBasthon() {
   var text = ace.edit("editor").getSession().getValue();
   document.querySelector('textarea[name="text"]').value = text;
@@ -423,8 +443,8 @@ function sendToBasthon() {
 function generate() {
   if (request_lock) return;
   request_lock = true;
-  $("#refreshButton").hide();
-  $("#rotatingButton").show();
+  setElementDisplay(document.getElementById("refreshButton"), "none");
+  setElementDisplay(document.getElementById("rotatingButton"), "");
   var text = ace.edit("editor").getSession().getValue();
   document.querySelector('textarea[name="text"]').value = text;
   var data = $("#mainForm").serializeArray();
@@ -462,7 +482,7 @@ function generate() {
       if (document.getElementById("errorTab").classList.contains('active')) {
         activateTab("#outputZone", "#diagramTab");
       }
-      $("#errorTab").fadeOut();
+      fadeOutElement(document.getElementById("errorTab"));
       markAsReady();
       // suppress the sessions older than 24 hours
       $.ajax({
@@ -472,8 +492,8 @@ function generate() {
       });
     },
     complete: function (data) {
-      $("#refreshButton").show();
-      $("#rotatingButton").hide();
+      setElementDisplay(document.getElementById("refreshButton"), "");
+      setElementDisplay(document.getElementById("rotatingButton"), "none");
       request_lock = false;
     }
   });
@@ -481,9 +501,9 @@ function generate() {
 function rewrite(args) {
     if (request_lock) return;
     request_lock = true;
-    $("#rotatingButton").show();
-    $("#refreshButton").hide();
-    $("#downloadButton").hide();
+    setElementDisplay(document.getElementById("rotatingButton"), "");
+    setElementDisplay(document.getElementById("refreshButton"), "none");
+    setElementDisplay(document.getElementById("downloadButton"), "none");
     document.getElementById("editor").classList.add("flash");
     if (args.includes("arrange")) {
       args = args.replace("arrange,", "arrange:");
@@ -521,8 +541,8 @@ function rewrite(args) {
         generate();
       },
       complete: function (data) {
-        $("#refreshButton").show();
-        $("#rotatingButton").hide();
+        setElementDisplay(document.getElementById("refreshButton"), "");
+        setElementDisplay(document.getElementById("rotatingButton"), "none");
         document.getElementById("editor").classList.remove("flash");
         request_lock = false;
       }
@@ -630,8 +650,8 @@ function setEditorContent(text) {
   editor.selection.moveCursorFileStart();
 };
 function markAsDirty() {
-  $("#geoTab").fadeOut();
-  $("#downloadButton").fadeOut();
+  fadeOutElement(document.getElementById("geoTab"));
+  fadeOutElement(document.getElementById("downloadButton"));
   document.getElementById("state").value = "dirty";
 };
 function changeTitleToNthTuto() {
@@ -645,8 +665,8 @@ function markAsMoved() {
   document.getElementById("state").value = "moved";
 };
 function markAsReady() {
-  $("#geoTab").css("display", "inline");
-  $('#downloadButton').css('display', 'inline-block');
+  setElementDisplay(document.getElementById("geoTab"), "inline");
+  setElementDisplay(document.getElementById("downloadButton"), "inline-block");
   document.getElementById("state").value = "ready";
 };
 function onBlur(elt) {
