@@ -392,8 +392,7 @@ function generate() {
     success: function (result) {
       result = $.parseJSON(result);
       if (result.hasOwnProperty("err")) {
-        var error_message = result["err"].replace("<", "&lt;")
-        $("#errorOutput").html("<pre>" + error_message + "</pre>");
+        $("#errorOutput").empty().append($("<pre>").text(result["err"]));
         $("#errorTab").css("display", "inline");
         return;
       }
@@ -460,8 +459,7 @@ function rewrite(args) {
       success: function (result) {
         result = $.parseJSON(result);
         if (result.hasOwnProperty("err")) {
-          var error_message = result["err"].replace("<", "&lt;")
-          $("#errorOutput").html("<pre>" + error_message + "</pre>");
+          $("#errorOutput").empty().append($("<pre>").text(result["err"]));
           $("#errorTab").css("display", "inline");
           return;
         }
