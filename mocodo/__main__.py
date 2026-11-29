@@ -1,7 +1,7 @@
 import sys
 
-if sys.version_info < (3, 6):
-    print(f"Mocodo requires Python 3.6 or later to run.\nThis version is {sys.version}.")
+if sys.version_info < (3, 8):
+    print(f"Mocodo requires Python 3.8 or later to run.\nThis version is {sys.version}.")
     sys.exit()
 
 import contextlib

@@ -1,6 +1,7 @@
 import unittest
 import gettext
 import re
+from importlib.metadata import version
 from pathlib import Path
 
 gettext.NullTranslations().install()
@@ -37,6 +38,7 @@ class TestMocodoApi(unittest.TestCase):
     
     def test_version(self):
         result = mocodo("--version")
+        self.assertEqual(__version__, version("mocodo"))
         self.assertEqual(result, __version__)
     
     def test_language(self):

@@ -1,7 +1,8 @@
 from pathlib import Path
 from importlib import import_module
+from importlib.metadata import version
 
-__version__ = "4.3.3"
+__version__ = version("mocodo")
 SCRIPT_DIRECTORY = Path(__file__).resolve().parent
 
 
