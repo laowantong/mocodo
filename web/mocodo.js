@@ -1,4 +1,3 @@
-/*global $, jQuery*/
 'use strict';
 const openInNewTab = (href) => {
   const a = document.createElement("a");
@@ -409,10 +408,34 @@ function fadeOutElement(element, duration = 400) {
     element.style.opacity = "";
   };
 }
+function serializeForm(form) {
+  const data = [];
+  for (const [name, value] of new FormData(form)) {
+    if (typeof value === "string") {
+      data.push({ name, value });
+    }
+  }
+  return data;
+}
+function encodeFormData(data) {
+  return new URLSearchParams(data.map(({ name, value }) => [name, String(value)])).toString();
+}
+function postUrlEncoded(url, data = "") {
+  return fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" },
+    body: data,
+  }).then((response) => {
+    if (!response.ok) {
+      throw new Error(`Request failed with status ${response.status}`);
+    }
+    return response.text();
+  });
+}
 function sendToBasthon() {
   var text = ace.edit("editor").getSession().getValue();
   document.querySelector('textarea[name="text"]').value = text;
-  var data = $("#mainForm").serializeArray();
+  var data = serializeForm(document.getElementById("mainForm"));
   data.push({ name: "basthon", value: true });
   if (document.getElementById("reproductibility").checked) {
     data.push({ name: "seed", value: text.indexOf("\n") });
@@ -420,11 +443,8 @@ function sendToBasthon() {
   if (document.getElementById("constraints").checked) {
     data.push({ name: "with_constraints", value: true })
   };
-  $.ajax({
-    type: "POST",
-    url: "web/generate.php",
-    data: $.param(data),
-    success: function (result) {
+  postUrlEncoded("web/generate.php", encodeFormData(data))
+    .then((result) => {
       result = JSON.parse(result);
       let ipynb = basthon_template;
       // if the source consists in only blank characters, replace %%mocodo by %mocodo
@@ -437,8 +457,8 @@ function sendToBasthon() {
       const url = new URL("https://notebook.basthon.fr");
       url.searchParams.set("ipynb", ipynb);
       openInNewTab(url.href);
-    },
-  });
+    })
+    .catch((error) => console.error(error));
 };
 function generate() {
   if (request_lock) return;
@@ -447,18 +467,15 @@ function generate() {
   setElementDisplay(document.getElementById("rotatingButton"), "");
   var text = ace.edit("editor").getSession().getValue();
   document.querySelector('textarea[name="text"]').value = text;
-  var data = $("#mainForm").serializeArray();
+  var data = serializeForm(document.getElementById("mainForm"));
   if (document.getElementById("reproductibility").checked) {
     data.push({ name: "seed", value: text.indexOf("\n") });
   };
   if (document.getElementById("constraints").checked) {
     data.push({ name: "with_constraints", value: true })
   };
-  $.ajax({
-    type: "POST",
-    url: "web/generate.php",
-    data: $.param(data),
-    success: function (result) {
+  postUrlEncoded("web/generate.php", encodeFormData(data))
+    .then((result) => {
       result = JSON.parse(result);
       if (result.hasOwnProperty("err")) {
         const errorOutput = document.createElement("pre");
@@ -485,18 +502,16 @@ function generate() {
       fadeOutElement(document.getElementById("errorTab"));
       markAsReady();
       // suppress the sessions older than 24 hours
-      $.ajax({
-        type: "POST",
-        url: "web/purge.php",
-        data: {}
-      });
-    },
-    complete: function (data) {
+      postUrlEncoded("web/purge.php").catch((error) => console.error(error));
+    })
+    .catch((error) => {
+      console.error(error);
+    })
+    .finally(() => {
       setElementDisplay(document.getElementById("refreshButton"), "");
       setElementDisplay(document.getElementById("rotatingButton"), "none");
       request_lock = false;
-    }
-  });
+    });
 };
 function rewrite(args) {
     if (request_lock) return;
@@ -520,14 +535,11 @@ function rewrite(args) {
     if (document.getElementById("reproductibility").checked) {
       args += " --seed=" + text.indexOf("\n");
     }
-    return $.ajax({
-      type: "POST",
-      url: "web/rewrite.php",
-      data: {
-        args: args,
-        text: text
-      },
-      success: function (result) {
+    return postUrlEncoded("web/rewrite.php", encodeFormData([
+      { name: "args", value: args },
+      { name: "text", value: text },
+    ]))
+      .then((result) => {
         result = JSON.parse(result);
         if (result.hasOwnProperty("err")) {
           const errorOutput = document.createElement("pre");
@@ -539,36 +551,33 @@ function rewrite(args) {
         setEditorContent(result["text"]);
         request_lock = false;
         generate();
-      },
-      complete: function (data) {
+      })
+      .catch((error) => console.error(error))
+      .finally(() => {
         setElementDisplay(document.getElementById("refreshButton"), "");
         setElementDisplay(document.getElementById("rotatingButton"), "none");
         document.getElementById("editor").classList.remove("flash");
         request_lock = false;
-      }
-    });
+      });
   };
 function get_from_lib() {
   if (request_lock) return;
-  request_lock = true
-  $.ajax({
-    type: "POST",
-    url: "web/get_from_lib.php",
-    data: {
-      title: document.getElementById("title").value,
-      lib: document.getElementById("lib").value,
-    },
-    success: function (result) {
+  request_lock = true;
+  postUrlEncoded("web/get_from_lib.php", encodeFormData([
+    { name: "title", value: document.getElementById("title").value },
+    { name: "lib", value: document.getElementById("lib").value },
+  ]))
+    .then((result) => {
       if (result) {
         setEditorContent(result);
         request_lock = false;
         generate();
       }
-  },
-    complete: function (data) {
+    })
+    .catch((error) => console.error(error))
+    .finally(() => {
       request_lock = false;
-    }
-  });
+    });
 };
 const pulsatingButtonHoverHandlers = new WeakMap();
 function setToolbarButtonVisibility(button, is_visible, shouldAnimate = true) {
@@ -788,10 +797,18 @@ function initializeEditor() {
     else {
       var pristine_sandbox = "resources/pristine_sandbox.mcd";
     }
-    $.get(pristine_sandbox, function (data) {
-      editor.setValue(data);
-      editor.selection.moveCursorFileStart();
-    });
+    fetch(pristine_sandbox)
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`Request failed with status ${response.status}`);
+        }
+        return response.text();
+      })
+      .then((data) => {
+        editor.setValue(data);
+        editor.selection.moveCursorFileStart();
+      })
+      .catch((error) => console.error(error));
   };
   editor.session.on('change', markAsDirty);
   editor.session.setMode("ace/mode/mocodo");
@@ -812,6 +829,10 @@ function initializeEditor() {
   appendMenuToInput("fk_format", "_mld.mcd");
   appendMenuToInput("strengthen_card", "weak");
   readCookie();
+  const initialLibrary = document.getElementById("lib").dataset.initialValue;
+  if (initialLibrary) {
+    document.getElementById("lib").value = initialLibrary;
+  }
   setTutorialKnowledge(document.getElementById("advanced_tutorial").checked)
   setDecompositionKnowledge(document.getElementById("decomposition").checked, false);
   setRandomKnowledge(document.getElementById("random").checked, false);
