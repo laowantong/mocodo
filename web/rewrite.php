@@ -42,7 +42,18 @@ if (strpos($_SERVER['HTTP_REFERER'], 'localhost')) {
   } else {
     $mocodo = "~/.local/bin/mocodo";
 };
-$command_line = "{$mocodo} -t " . escapeshellcmd($_POST['args']) . " 2>&1";
+// Only rewriting operations (no leading "-") and the optional "--seed=N" are allowed.
+$tokens = preg_split('/\s+/', trim($_POST['args'] ?? ''), -1, PREG_SPLIT_NO_EMPTY);
+if (!$tokens) {
+    die('{"err": "PHP: Missing arguments."}');
+}
+foreach ($tokens as $token) {
+    if (!preg_match('/^(--seed=[0-9]+|[A-Za-z0-9_][^\s\'"`$\\\\;&|<>(){}\[\]!#~]*)$/', $token)) {
+        die('{"err": "PHP: Invalid argument."}');
+    }
+}
+$command_line = "{$mocodo} -t " . implode(" ", array_map('escapeshellarg', $tokens)) . " 2>&1";
+
 
 // Execute the command and test the exit code.
 // If it is not 0, return an array with a key "err" and the error message.
