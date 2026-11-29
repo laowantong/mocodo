@@ -22,8 +22,8 @@
 	<script async defer src="https://buttons.github.io/buttons.js"></script>
 </head>
 <?php
-if (strpos($_SERVER['HTTP_REFERER'], 'localhost')) {
-    $mocodo = "~/opt/anaconda3/bin/mocodo";
+if (str_contains($_SERVER['HTTP_HOST'] ?? '', 'localhost')) {
+    $mocodo = escapeshellarg(__DIR__ . "/.venv/bin/mocodo");
     $web_url = "http://localhost:8898/mocodo/web/";
   } else {
     $mocodo = "~/.local/bin/mocodo";

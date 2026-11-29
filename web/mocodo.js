@@ -663,12 +663,12 @@ $().ready(function () {
   else {
     // if it is launched from localhost, use the local pristine sandbox
     if (location.hostname == "localhost") {
-      var pristine_sandbox = "/mocodo/mocodo/resources/pristine_sandbox.mcd";
+      var pristine_sandbox = "mocodo/resources/pristine_sandbox.mcd"; // relative to index.php, wherever the project is served
     }
     else {
-      var pristine_sandbox = "/resources/pristine_sandbox.mcd";
+      var pristine_sandbox = "resources/pristine_sandbox.mcd";
     }
-    $.get(location.protocol + '//' + location.host + pristine_sandbox, function (data) {
+    $.get(pristine_sandbox, function (data) {
       editor.setValue(data);
       editor.selection.moveCursorFileStart();
     });

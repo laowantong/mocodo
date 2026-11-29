@@ -37,8 +37,8 @@ fclose($chan);
 
 // Launch the script
 
-if (strpos($_SERVER['HTTP_REFERER'], 'localhost')) {
-    $mocodo = "~/opt/anaconda3/bin/mocodo";
+if (str_contains($_SERVER['HTTP_HOST'] ?? '', 'localhost')) {
+    $mocodo = escapeshellarg(dirname(__DIR__) . "/.venv/bin/mocodo");
   } else {
     $mocodo = "~/.local/bin/mocodo";
 };

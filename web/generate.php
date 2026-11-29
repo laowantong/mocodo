@@ -8,8 +8,8 @@ if (!array_key_exists('text', $_POST)) {
 // $php_log = fopen("php.log", 'a') or die('{"err": "PHP: Can\'t open \'php.log\' file."}');
 // fwrite($php_log, json_encode($_POST) . "\n");
 
-if (strpos($_SERVER['HTTP_REFERER'], 'localhost')) {
-  $mocodo = "~/opt/anaconda3/bin/mocodo";
+if (str_contains($_SERVER['HTTP_HOST'] ?? '', 'localhost')) {
+  $mocodo = escapeshellarg(dirname(__DIR__) . "/.venv/bin/mocodo");
   $web_url = "http://localhost:8898/mocodo/web/";
 } else {
   $mocodo = "~/.local/bin/mocodo";
