@@ -1,3 +1,5 @@
+**Décembre 2026.** Quelques modifications pour Mocodo online, largement écrites par IA : correction de potentielles failles de sécurité, suppression de la dépendance à JQuery, restauration du brouillon en cours en cas de rafraîchissement accidentel de la page.
+
 **Octobre 2025.** Basthon prend maintenant en charge Mocodo 4.3.2.
 
 **Mars 2025.** Mocodo [4.3](https://github.com/laowantong/mocodo/releases/tag/4.3.2) commence à surfer sur la vague des IA hallucinogénératives : il peut maintenant composer des _prompts_ à copier-coller sous ChatGPT (ou autre) pour réécrire le MCD en cours avec le type des attributs ou l'explication des cardinalités.
