@@ -346,6 +346,38 @@ ul.tabs a:hover {
   transform: scale(1.4);
 }
 
+.code-highlight {
+  animation: code-highlight 500ms ease-out;
+}
+@keyframes code-highlight {
+  from { background-color: rgba(0, 0, 255, 0.1); }
+  to { background-color: transparent; }
+}
+
+.fade-out {
+  animation: fade-out 400ms linear forwards;
+}
+@keyframes fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+.toolbar-reflow {
+  animation: toolbar-reflow 180ms ease-out;
+}
+@keyframes toolbar-reflow {
+  from { transform: translateY(var(--toolbar-reflow-offset, 0px)); }
+  to { transform: translateY(0); }
+}
+
+.button-with-popup.toolbar-appearing {
+  animation: toolbar-appearing 180ms ease-out;
+}
+@keyframes toolbar-appearing {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 .inlineIcon {
   height: 1.5em;
   vertical-align: bottom;

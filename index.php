@@ -13,7 +13,6 @@
 	<link rel="icon" type="image/png" href="/favicon-16x16.png" sizes="16x16" />
 	<link rel="manifest" href="/manifest.json" />
 	<link rel="mask-icon" href="/safari-pinned-tab.svg" color="#0d42ff" />
-	<script src="web/jquery-1.7.2.min.js"></script>
 	<script src="web/js.cookie.js"></script>
 	<script src="web/mocodo.js"></script>
 	<script src="web/flashlight.js"></script>
@@ -34,10 +33,8 @@ $version = shell_exec("$mocodo --version");
 $version = !empty($version) ? trim($version) : '';
 
 $lib = $_GET['lib'] ?? '';
-if (is_string($lib) && $lib !== '') {
-	$encoded_lib = json_encode($lib, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE);
-	echo "<script>$(document).ready(function() { $('#lib').val({$encoded_lib}); });</script>";
-}
+$lib = is_string($lib) ? $lib : '';
+$escaped_lib = htmlspecialchars($lib, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 ?>
 <body>
 	<div id="wrap">
@@ -250,7 +247,7 @@ if (is_string($lib) && $lib !== '') {
 							<div class="setting-row">
 								<label class="setting-label" for="lib" title="URL d'un répertoire distant. Si l'utilisateur modifie le titre du MCD, Mocodo y cherchera un fichier de même nom (extension '.mcd' facultative) et, s'il existe, remplacera le texte d'entrée par son contenu. Pour des raisons de sécurité, depuis la version 4.3.4 Mocodo online ne peut plus accéder à des URLs non explicitement autorisés. Si vous souhaitez utiliser votre propre bibliothèque sur ce site, contactez l'auteur par mail en expliquant votre besoin et en indiquant l'URL du répertoire à ajouter.">Bibliothèque de MCD</label>
 								<div class="setting-controls">
-									<input type="url" name="lib" id="lib" onchange="markAsDirty();writeCookie()" placeholder="https://your_server.com/path/to/your/mcd/directory"
+									<input type="url" name="lib" id="lib" value="<?php echo $escaped_lib; ?>" data-initial-value="<?php echo $escaped_lib; ?>" onchange="markAsDirty();writeCookie()" placeholder="https://your_server.com/path/to/your/mcd/directory"
 									pattern="[Hh][Tt][Tt][Pp][Ss]?:\/\/(?:(?:[a-zA-Z\u00a1-\uffff0-9]+-?)*[a-zA-Z\u00a1-\uffff0-9]+)(?:\.(?:[a-zA-Z\u00a1-\uffff0-9]+-?)*[a-zA-Z\u00a1-\uffff0-9]+)*(?:\.(?:[a-zA-Z\u00a1-\uffff]{2,}))(?::\d{2,5})?(?:\/[^\s]*)?" />
 								</div>
 							</div>
