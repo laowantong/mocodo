@@ -165,7 +165,10 @@ $escaped_lib = htmlspecialchars($lib, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 							<textarea hidden name="text"><?php
 								$encoded_string = (isset($_GET['mcd'])) ? $_GET['mcd'] : '';
 								if ($encoded_string !== '') {
-									echo @zlib_decode(base64_decode(strtr($encoded_string, '-_', '+/')));
+									$decoded = @zlib_decode(base64_decode(strtr($encoded_string, '-_', '+/')));
+									if (is_string($decoded)) {
+										echo htmlspecialchars($decoded, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+									}
 								}
 							?></textarea>
 							<div id="editor-wrapper">
