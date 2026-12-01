@@ -43,6 +43,27 @@ const basthon_template = JSON.stringify({
 
 // Prevent overlapping requests from competing over the editor and output state.
 var request_lock = false;
+const draftStorageKey = "mocodo-draft";
+var draftSaveTimer = null;
+
+// Save the latest editor text after a short pause in typing.
+function saveDraft() {
+  if (draftSaveTimer !== null) clearTimeout(draftSaveTimer);
+  draftSaveTimer = setTimeout(() => {
+    localStorage.setItem(draftStorageKey, ace.edit("editor").getSession().getValue());
+    draftSaveTimer = null;
+  }, 500);
+}
+
+// Flush a pending draft save when the page is left.
+function saveDraftImmediately() {
+  if (draftSaveTimer === null) return;
+  clearTimeout(draftSaveTimer);
+  draftSaveTimer = null;
+  localStorage.setItem(draftStorageKey, ace.edit("editor").getSession().getValue());
+}
+
+window.addEventListener("pagehide", saveDraftImmediately);
 
 // Output formats and the metadata used to build their option controls.
 var conversions = {
@@ -993,28 +1014,35 @@ function initializeEditor() {
     editor.setValue(text);
     editor.selection.moveCursorFileStart();
   } else {
-    // if it is launched from localhost, use the local pristine sandbox
-    if (location.hostname == "localhost") {
-      var pristine_sandbox = "mocodo/resources/pristine_sandbox.mcd"; // relative to index.php, wherever the project is served
-    }
-    else {
-      var pristine_sandbox = "resources/pristine_sandbox.mcd";
-    }
+    var draft = localStorage.getItem(draftStorageKey);
+    if (draft !== null) {
+      editor.setValue(draft);
+      editor.selection.moveCursorFileStart();
+    } else {
+      // if it is launched from localhost, use the local pristine sandbox
+      if (location.hostname == "localhost") {
+        var pristine_sandbox = "mocodo/resources/pristine_sandbox.mcd"; // relative to index.php, wherever the project is served
+      }
+      else {
+        var pristine_sandbox = "resources/pristine_sandbox.mcd";
+      }
 
-    fetch(pristine_sandbox)
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error(`Request failed with status ${response.status}`);
-        }
-        return response.text();
-      })
-      .then((data) => {
-        editor.setValue(data);
-        editor.selection.moveCursorFileStart();
-      })
-      .catch((error) => console.error(error));
+      fetch(pristine_sandbox)
+        .then((response) => {
+          if (!response.ok) {
+            throw new Error(`Request failed with status ${response.status}`);
+          }
+          return response.text();
+        })
+        .then((data) => {
+          editor.setValue(data);
+          editor.selection.moveCursorFileStart();
+        })
+        .catch((error) => console.error(error));
+    }
   };
   editor.session.on('change', markAsDirty);
+  editor.session.on('change', saveDraft);
   editor.session.setMode("ace/mode/mocodo");
   editor.setTheme("ace/theme/chrome");
   editor.setOptions({
