@@ -3559,7 +3559,7 @@ Réserver, 1N Client, 0N Chambre: _date, durée
       : 
       seq
         assoc_attr
-          _
+          id_mark	_
           typed_attr
             attr	date
         , 
@@ -3570,7 +3570,7 @@ Réserver, 1N Client, 0N Chambre: _date, durée
 [{'name': 'Réserver',
   'legs': [{'card': '1N', 'entity': 'Client', 'rank': 0},
            {'card': '0N', 'entity': 'Chambre', 'rank': 1}],
-  'attrs': [{'attribute_label': 'date', 'id_mark': '_', 'rank': 0},
+  'attrs': [{'attribute_label': 'date', 'rank': 0},
             {'attribute_label': 'durée', 'rank': 1}],
   'type': 'association',
   'indent': '',
